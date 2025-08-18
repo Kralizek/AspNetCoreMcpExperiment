@@ -16,6 +16,7 @@ public static class Config
         {
             new ApiScope("scope1"),
             new ApiScope("scope2"),
+            new ApiScope("mcp")
         };
 
     public static IEnumerable<Client> Clients =>
@@ -48,5 +49,14 @@ public static class Config
                 AllowOfflineAccess = true,
                 AllowedScopes = { "openid", "profile", "scope2" }
             },
+
+            new Client {
+                ClientId = "mcp",
+                ClientSecrets = [
+                    new Secret("secret".Sha256())
+                ],
+                AllowedGrantTypes = GrantTypes.CodeAndClientCredentials,
+                AllowedScopes = { "mcp" }
+            }
         };
 }

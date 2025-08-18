@@ -1,3 +1,5 @@
+using API.Tools;
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using ModelContextProtocol.AspNetCore.Authentication;
 
@@ -16,21 +18,28 @@ builder.Services.AddAuthentication(options =>
 {
     options.ResourceMetadata = new ModelContextProtocol.Authentication.ProtectedResourceMetadata
     {
-        Resource = new Uri(""),
+        Resource = new Uri(builder.Configuration["Service:Address"]!),
         AuthorizationServers = [
-            new Uri("")
-        ]
+            new Uri(builder.Configuration["Authentication:Authority"]!)
+        ],
+        ScopesSupported = ["mcp"]
     };
 });
 
+builder.Services.AddAuthorization();
+
 builder.Services
-    .AddMcpServer(options => { })
-    .WithHttpTransport(options => { });
+    .AddMcpServer()
+    .WithTools<UserTools>()
+    .WithHttpTransport();
 
 var app = builder.Build();
 
 app.MapGet("/", () => "Hello World!");
 
-app.MapMcp("mcp");
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapMcp("mcp").RequireAuthorization();
 
 app.Run();
